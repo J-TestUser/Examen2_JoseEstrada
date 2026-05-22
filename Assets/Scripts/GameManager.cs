@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
+
+    public List<GameObject> enemiesInScreen;
     public Text coinText;
     int coins;
 
@@ -12,5 +14,21 @@ public class GameManager : MonoBehaviour
     {
         coins++;
         coinText.text = coins.ToString();
+    }
+
+    void Update()
+    {
+        if(Input.GetKeyDown(KeyCode.K))
+        {
+            KillEnemiesInScreen();
+        }
+    }
+
+    public void KillEnemiesInScreen()
+    {
+        foreach(GameObject enemies in enemiesInScreen)
+        {
+            Destroy(enemies);
+        }
     }
 }

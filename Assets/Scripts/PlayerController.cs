@@ -19,8 +19,14 @@ public class PlayerController : MonoBehaviour
     private InputAction moveAction;
     public Vector2 moveDirection;
     private InputAction jumpAction;
+    private InputAction shootAction;
+
+    private Animator _animator;
 
     GameManager gameManager;
+
+    public Transform bulletSpawn;
+    public GameObject bulletPrefab;
 
     void Awake()
     {
@@ -30,10 +36,12 @@ public class PlayerController : MonoBehaviour
         sensor = GameObject.Find("GroundSensor").GetComponent<GroundSensor>();
         //Buscamos el objeto del GameManager y SFXManager lo asignamos a las variables
         gameManager = GameObject.Find("GameManager").GetComponent<GameManager>();  
+        _animator = GetComponent<Animator>();
 
         //Asignamos los inputs
         moveAction = InputSystem.actions["Move"];
         jumpAction = InputSystem.actions["Jump"];  
+        shootAction = InputSystem.actions["Attack"];
     }
 
     // Update is called once per frame
@@ -44,10 +52,16 @@ public class PlayerController : MonoBehaviour
         if(moveDirection.x < 0)
         {
             transform.rotation = Quaternion.Euler(0, 180, 0);
+            _animator.SetBool("IsRunning", true);
         }
         else if(moveDirection.x > 0)
         {
             transform.rotation = Quaternion.Euler(0, 0, 0);
+            _animator.SetBool("IsRunning", true);
+        }
+        else
+        {
+            _animator.SetBool("IsRunning", false);
         }
 
 
@@ -61,7 +75,18 @@ public class PlayerController : MonoBehaviour
         if(jumpAction.WasPressedThisFrame() && sensor.isGrounded)
         {
             rBody.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
-        }        
+        }
+        _animator.SetBool("IsJumping", !sensor.isGrounded);    
+
+        if(shootAction.WasPressedThisFrame())
+        {
+            Shoot();
+        }    
+    }
+
+    void Shoot()
+    {
+        Instantiate(bulletPrefab, bulletSpawn.position, bulletSpawn.rotation);
     }
 
     void FixedUpdate()
